@@ -1,0 +1,108 @@
+{
+  "uv-not-recognized-windows-001": {
+    "error_message": "'uv' is not recognized as an internal or external command (Windows) \u2014 though uv is installed",
+    "classification": "environment",
+    "root_cause": "The uv executable exists on disk but its installation directory is not present in the Windows PATH environment variable, so the shell cannot locate it. This typically happens when: the terminal was not restarted after installation (PATH change not yet loaded), the installer silently skipped PATH modification, or uv was installed via pip into a Scripts folder that is itself not on PATH.",
+    "fixes": [
+      {
+        "title": "Restart terminal / re-login to reload PATH",
+        "steps": "Close ALL terminal windows and open a fresh one. If using VS Code or an IDE terminal, restart the entire IDE. Then run: uv --version",
+        "source": "https://docs.astral.sh/uv/getting-started/installation/",
+        "confidence": "High"
+      },
+      {
+        "title": "Manually add uv's install directory to Windows PATH",
+        "steps": "1. Find uv: run 'where uv' or check %USERPROFILE%\\.local\\bin or %USERPROFILE%\\AppData\\Roaming\\uv\\bin. 2. Open System Properties > Environment Variables. 3. Under 'User variables', select PATH > Edit > New, paste the directory. 4. Click OK and restart terminal.",
+        "source": "https://docs.astral.sh/uv/reference/installer/",
+        "confidence": "High"
+      },
+      {
+        "title": "Re-run the official installer (it sets PATH automatically)",
+        "steps": "Run in PowerShell: powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\". The installer will re-add the bin directory to PATH. Restart terminal afterward.",
+        "source": "https://docs.astral.sh/uv/getting-started/installation/",
+        "confidence": "High"
+      },
+      {
+        "title": "If installed via pip \u2014 ensure Python Scripts is on PATH",
+        "steps": "Run: pip show uv  to find the Location. The uv.exe will be in the Scripts subfolder of that location. Add that Scripts path to your PATH variable.",
+        "source": "https://docs.astral.sh/uv/getting-started/installation/",
+        "confidence": "Medium"
+      },
+      {
+        "title": "Use full path as a temporary workaround",
+        "steps": "Run uv using its full path, e.g.: %USERPROFILE%\\.local\\bin\\uv --version, to confirm the binary exists while you fix PATH.",
+        "source": "https://docs.astral.sh/uv/reference/installer/",
+        "confidence": "Medium"
+      }
+    ],
+    "what_to_try": "Close all terminals and open a new one \u2014 most of the time the PATH was updated by the installer but the current session hasn't picked it up yet.",
+    "saved_at": "2026-05-15T12:49:53.882445+00:00"
+  },
+  "uv-not-recognized-windows-path-001": {
+    "error_message": "'uv' is not recognized as an internal or external command (Windows, Python)",
+    "classification": "environment \u2014 uv install directory is not on the Windows PATH",
+    "root_cause": "The uv standalone installer places the binary in %USERPROFILE%\\.local\\bin (e.g. C:\\Users\\username\\.local\\bin) and attempts to add it to the user PATH. However, due to a known Windows installer inconsistency (GitHub issue #10014), many terminal sessions (Start Menu PowerShell, Run dialog, Explorer right-click) do not pick up the updated PATH. This results in 'uv is not recognized' even though the binary is physically present on disk.",
+    "fixes": [
+      {
+        "title": "Manually add uv to the Windows PATH (System or User Environment Variable)",
+        "steps": [
+          "1. Press Win + R, type sysdm.cpl, press Enter.",
+          "2. Go to the Advanced tab \u2192 click Environment Variables.",
+          "3. Under 'User variables', select 'Path' and click Edit.",
+          "4. Click New and add: C:\\Users\\<YourUsername>\\.local\\bin",
+          "5. Click OK on all dialogs.",
+          "6. Close ALL terminal windows and open a fresh one.",
+          "7. Run: uv --version to confirm it works."
+        ],
+        "source": "https://github.com/astral-sh/uv/issues/10014",
+        "confidence": "High"
+      },
+      {
+        "title": "Restart or open a new terminal after install",
+        "steps": [
+          "1. Close the current terminal completely.",
+          "2. Open a brand new terminal (Command Prompt or PowerShell).",
+          "3. Run: uv --version",
+          "Note: The installer modifies PATH but existing sessions do not pick up the change."
+        ],
+        "source": "https://docs.astral.sh/uv/reference/installer/",
+        "confidence": "High"
+      },
+      {
+        "title": "Re-run the installer via PowerShell (official method)",
+        "steps": [
+          "1. Open PowerShell as Administrator.",
+          "2. Run: powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+          "3. Close and reopen your terminal.",
+          "4. Run: uv --version"
+        ],
+        "source": "https://docs.astral.sh/uv/getting-started/installation/",
+        "confidence": "Medium"
+      },
+      {
+        "title": "Install uv via pip or pipx (avoids PATH issue entirely)",
+        "steps": [
+          "1. Run: pip install uv  OR  pipx install uv",
+          "2. If using pipx, also run: pipx ensurepath",
+          "3. Restart terminal.",
+          "4. Run: uv --version"
+        ],
+        "source": "https://docs.astral.sh/uv/getting-started/installation/",
+        "confidence": "Medium"
+      },
+      {
+        "title": "Install uv via WinGet or Scoop",
+        "steps": [
+          "1. Via WinGet: winget install --id=astral-sh.uv -e",
+          "   OR",
+          "2. Via Scoop: scoop install main/uv",
+          "These package managers manage PATH automatically and reliably."
+        ],
+        "source": "https://docs.astral.sh/uv/getting-started/installation/",
+        "confidence": "Medium"
+      }
+    ],
+    "what_to_try": "Manually add C:\\Users\\<YourUsername>\\.local\\bin to your Windows User PATH via Environment Variables (sysdm.cpl), then open a fresh terminal. This directly fixes the root cause confirmed by astral-sh/uv GitHub issue #10014.",
+    "saved_at": "2026-05-15T12:32:55.947030+00:00"
+  }
+}
